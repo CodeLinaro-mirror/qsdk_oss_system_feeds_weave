@@ -1,0 +1,104 @@
+--- a/libweave_standalone.gyp
++++ b/libweave_standalone.gyp
+@@ -79,5 +79,101 @@
+         '<@(weave_exports_unittest_sources)',
+       ],
+     },
++    {
++      'target_name': 'libweave_provider',
++      'type': 'static_library',
++      'variables': {
++        'deps': [
++          'avahi-client',
++          'expat',
++          'libcurl',
++          'libcrypto',
++          'openssl',
++        ]
++      },
++      'cflags': [
++        '>!@(pkg-config >(deps) --cflags)',
++        '-pthread',
++      ],
++      'sources': [
++        'examples/provider/avahi_client.cc',
++        'examples/provider/bluez_client.cc',
++        'examples/provider/curl_http_client.cc',
++        'examples/provider/event_http_client.cc',
++        'examples/provider/event_http_server.cc',
++        'examples/provider/event_network.cc',
++        'examples/provider/event_task_runner.cc',
++        'examples/provider/file_config_store.cc',
++        'examples/provider/wifi_manager.cc',
++        'examples/provider/ssl_stream.cc',
++      ],
++      'dependencies': [
++        'libweave',
++      ],
++      'direct_dependent_settings' : {
++        'variables': {
++          'parent_deps': [
++            '<@(deps)'
++          ]
++        },
++        'link_settings': {
++          'ldflags+': [
++            '>!@(pkg-config >(parent_deps) --libs-only-L --libs-only-other)',
++          ],
++          'libraries+': [
++            '>!(pkg-config >(parent_deps) --libs-only-l)',
++          ],
++        },
++        'libraries': [
++          '-levent',
++          '-levent_openssl',
++          '-lpthread',
++        ]
++      }
++    },
++    {
++      'target_name': 'weave_daemon_ledflasher',
++      'type': 'executable',
++      'sources': [
++        'examples/daemon/ledflasher/ledflasher.cc',
++      ],
++      'dependencies': [
++        'libweave',
++        'libweave_provider',
++      ]
++    },
++    {
++      'target_name': 'weave_daemon_light',
++      'type': 'executable',
++      'sources': [
++        'examples/daemon/light/light.cc',
++      ],
++      'dependencies': [
++        'libweave',
++        'libweave_provider',
++      ]
++    },
++    {
++      'target_name': 'weave_daemon_lock',
++      'type': 'executable',
++      'sources': [
++        'examples/daemon/lock/lock.cc',
++      ],
++      'dependencies': [
++        'libweave',
++        'libweave_provider',
++      ]
++    },
++    {
++      'target_name': 'weave_daemon_sample',
++      'type': 'executable',
++      'sources': [
++        'examples/daemon/sample/sample.cc',
++      ],
++      'dependencies': [
++        'libweave',
++        'libweave_provider',
++      ]
++    },
+   ],
+ }

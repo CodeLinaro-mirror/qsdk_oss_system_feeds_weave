@@ -1,0 +1,15 @@
+--- a/examples/provider/event_deleter.h
++++ b/examples/provider/event_deleter.h
+@@ -7,9 +7,9 @@
+ 
+ #include <memory>
+ 
+-#include <third_party/include/event2/event.h>
+-#include <third_party/include/event2/event_struct.h>
+-#include <third_party/include/event2/http.h>
++#include <event2/event.h>
++#include <event2/event_struct.h>
++#include <event2/http.h>
+ 
+ namespace weave {
+ namespace examples {

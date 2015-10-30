@@ -1,0 +1,132 @@
+--- /dev/null
++++ b/examples/provider/wifi_manager_mips.cc
+@@ -0,0 +1,115 @@
++// Copyright 2015 The Weave Authors. All rights reserved.
++
++#include "examples/provider/wifi_manager.h"
++
++#include <arpa/inet.h>
++#include <linux/wireless.h>
++#include <sys/ioctl.h>
++#include <sys/wait.h>
++
++#include <fstream>
++
++#include <base/bind.h>
++#include <weave/provider/task_runner.h>
++
++#include "examples/provider/event_network.h"
++#include "examples/provider/ssl_stream.h"
++
++namespace weave {
++namespace examples {
++
++namespace {
++
++int ForkCmd(const std::string& path, const std::vector<std::string>& args) {
++  int pid = fork();
++  if (pid != 0)
++    return pid;
++
++  std::vector<const char*> args_vector;
++  args_vector.push_back(path.c_str());
++  for (auto& i : args)
++    args_vector.push_back(i.c_str());
++  args_vector.push_back(nullptr);
++
++  execvp(path.c_str(), const_cast<char**>(args_vector.data()));
++  NOTREACHED();
++  return 0;
++}
++
++}  // namespace
++
++WifiImpl::WifiImpl(provider::TaskRunner* task_runner, EventNetworkImpl* network)
++    : task_runner_{task_runner}, network_{network} {
++  CHECK_EQ(0u, getuid())
++      << "WiFi manager expects root access to control WiFi capabilities";
++  StopAccessPoint();
++}
++WifiImpl::~WifiImpl() {
++  StopAccessPoint();
++}
++
++void WifiImpl::TryToConnect(const std::string& ssid,
++                            const std::string& passphrase,
++                            int pid,
++                            base::Time until,
++                            const DoneCallback& callback) {
++  CHECK_EQ(0, std::system("uci set wireless.radio0.disabled=0"));
++  CHECK_EQ(0, std::system("uci set wireless.@wifi-iface[0].mode=sta"));
++  CHECK_EQ(0, std::system("uci set wireless.@wifi-iface[0].network=wwan"));
++  CHECK_EQ(0, std::system(("uci set wireless.@wifi-iface[0].ssid=\"" + ssid + "\"").c_str()));
++  CHECK_EQ(0, std::system(("uci set wireless.@wifi-iface[0].key=" + passphrase).c_str()));
++
++  CHECK_EQ(0, std::system("uci set network.wwan=interface"));
++  CHECK_EQ(0, std::system("uci set network.wwan.proto=dhcp"));
++  CHECK_EQ(0, std::system("uci commit"));
++
++  CHECK_EQ(0, std::system("/etc/init.d/network restart"));
++}
++
++void WifiImpl::Connect(const std::string& ssid,
++                       const std::string& passphrase,
++                       const DoneCallback& callback) {
++  network_->SetSimulateOffline(false);
++  CHECK(!hostapd_started_);
++  if (hostapd_started_) {
++    ErrorPtr error;
++    Error::AddTo(&error, FROM_HERE, "wifi", "busy", "Running Access Point.");
++    task_runner_->PostDelayedTask(
++        FROM_HERE, base::Bind(callback, base::Passed(&error)), {});
++    return;
++  }
++
++  TryToConnect(ssid, passphrase, 0,
++               base::Time::Now() + base::TimeDelta::FromMinutes(1), callback);
++}
++
++void WifiImpl::StartAccessPoint(const std::string& ssid) {
++  if (hostapd_started_)
++    return;
++
++  CHECK_EQ(0, std::system("uci set network.lan.ipaddr=192.168.76.1"));
++  CHECK_EQ(0, std::system("uci set wireless.radio0.disabled=0"));
++  CHECK_EQ(0, std::system("uci set wireless.radio0.channel=1"));
++  CHECK_EQ(0, std::system("uci set wireless.@wifi-iface[0].mode=ap"));
++  CHECK_EQ(0, std::system("uci set wireless.@wifi-iface[0].encryption=none"));
++  CHECK_EQ(0, std::system(("uci set wireless.@wifi-iface[0].ssid=\"" + ssid + "\"").c_str()));
++
++  CHECK_EQ(0, std::system("uci commit"));
++  CHECK_EQ(0, std::system("/etc/init.d/network restart"));
++
++  hostapd_started_ = true;
++}
++
++void WifiImpl::StopAccessPoint() {
++  CHECK_EQ(0, std::system("uci set wireless.radio0.disabled=0"));
++  CHECK_EQ(0, std::system("uci commit"));
++  CHECK_EQ(0, std::system("/etc/init.d/network restart"));
++  hostapd_started_ = false;
++}
++
++bool WifiImpl::HasWifiCapability() {
++  return std::system("iwconfig wlan0 | grep wlan0") == 0;
++}
++
++}  // namespace examples
++}  // namespace weave
+--- a/libweave_standalone.gyp
++++ b/libweave_standalone.gyp
+@@ -105,7 +105,7 @@
+         'examples/provider/event_network.cc',
+         'examples/provider/event_task_runner.cc',
+         'examples/provider/file_config_store.cc',
+-        'examples/provider/wifi_manager.cc',
++        'examples/provider/wifi_manager_mips.cc',
+         'examples/provider/ssl_stream.cc',
+       ],
+       'dependencies': [
+-- 
+1.9.1
+
