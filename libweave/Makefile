@@ -19,7 +19,7 @@ define Package/libweave
   TITLE:=Google Weave library
   DEPENDS:= +libexpat +libopenssl +libpthread \
 	    +libevent +libcurl +libavahi-client \
-	    +avahi-daemon +googletest
+	    +googletest
   URL:=https://weave.googlesource.com/weave/libweave
 endef
 
