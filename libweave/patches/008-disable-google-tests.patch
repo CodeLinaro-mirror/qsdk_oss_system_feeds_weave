@@ -1,0 +1,13 @@
+Index: libweave-1.0/Makefile
+===================================================================
+--- libweave-1.0.orig/Makefile	2016-02-15 17:50:29.180547375 +0100
++++ libweave-1.0/Makefile	2016-02-15 17:54:03.045358578 +0100
+@@ -87,7 +87,7 @@
+ 	rm -f $@
+ 	$(AR) crsT $@ $^
+ 
+-all : out/$(BUILD_MODE)/libweave.so out/$(BUILD_MODE)/libweave_exports_testrunner out/$(BUILD_MODE)/libweave_testrunner all-examples
++all : out/$(BUILD_MODE)/libweave.so all-examples
+ 
+ clean :
+ 	rm -rf out

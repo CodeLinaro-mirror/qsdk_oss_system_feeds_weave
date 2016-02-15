@@ -1,5 +1,7 @@
---- a/examples/provider/event_deleter.h
-+++ b/examples/provider/event_deleter.h
+Index: libweave-1.0/examples/provider/event_deleter.h
+===================================================================
+--- libweave-1.0.orig/examples/provider/event_deleter.h	2016-02-15 13:33:27.896251262 +0100
++++ libweave-1.0/examples/provider/event_deleter.h	2016-02-15 13:33:27.896251262 +0100
 @@ -7,9 +7,9 @@
  
  #include <memory>

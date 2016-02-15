@@ -1,6 +1,8 @@
---- /dev/null
-+++ b/examples/provider/wifi_manager_mips.cc
-@@ -0,0 +1,115 @@
+Index: libweave-1.0/examples/provider/wifi_manager_mips.cc
+===================================================================
+--- /dev/null	1970-01-01 00:00:00.000000000 +0000
++++ libweave-1.0/examples/provider/wifi_manager_mips.cc	2016-02-15 17:37:02.641512989 +0100
+@@ -0,0 +1,100 @@
 +// Copyright 2015 The Weave Authors. All rights reserved.
 +
 +#include "examples/provider/wifi_manager.h"
@@ -21,26 +23,6 @@
 +namespace weave {
 +namespace examples {
 +
-+namespace {
-+
-+int ForkCmd(const std::string& path, const std::vector<std::string>& args) {
-+  int pid = fork();
-+  if (pid != 0)
-+    return pid;
-+
-+  std::vector<const char*> args_vector;
-+  args_vector.push_back(path.c_str());
-+  for (auto& i : args)
-+    args_vector.push_back(i.c_str());
-+  args_vector.push_back(nullptr);
-+
-+  execvp(path.c_str(), const_cast<char**>(args_vector.data()));
-+  NOTREACHED();
-+  return 0;
-+}
-+
-+}  // namespace
-+
 +WifiImpl::WifiImpl(provider::TaskRunner* task_runner, EventNetworkImpl* network)
 +    : task_runner_{task_runner}, network_{network} {
 +  CHECK_EQ(0u, getuid())
@@ -56,17 +38,17 @@
 +                            int pid,
 +                            base::Time until,
 +                            const DoneCallback& callback) {
-+  CHECK_EQ(0, std::system("uci set wireless.radio0.disabled=0"));
 +  CHECK_EQ(0, std::system("uci set wireless.@wifi-iface[0].mode=sta"));
-+  CHECK_EQ(0, std::system("uci set wireless.@wifi-iface[0].network=wwan"));
++  CHECK_EQ(0, std::system("uci set wireless.@wifi-iface[0].network=\'lan wlan\'"));
++  CHECK_EQ(0, std::system("uci set wireless.@wifi-iface[0].encryption=psk2"));
 +  CHECK_EQ(0, std::system(("uci set wireless.@wifi-iface[0].ssid=\"" + ssid + "\"").c_str()));
 +  CHECK_EQ(0, std::system(("uci set wireless.@wifi-iface[0].key=" + passphrase).c_str()));
 +
-+  CHECK_EQ(0, std::system("uci set network.wwan=interface"));
-+  CHECK_EQ(0, std::system("uci set network.wwan.proto=dhcp"));
-+  CHECK_EQ(0, std::system("uci commit"));
++  CHECK_EQ(0, std::system("uci set network.wlan=interface"));
++  CHECK_EQ(0, std::system("uci set network.wlan.proto=dhcp"));
 +
-+  CHECK_EQ(0, std::system("/etc/init.d/network restart"));
++  CHECK_EQ(0, std::system("uci commit"));
++  CHECK_EQ(0, std::system("wifi"));
 +}
 +
 +void WifiImpl::Connect(const std::string& ssid,
@@ -90,43 +72,47 @@
 +  if (hostapd_started_)
 +    return;
 +
-+  CHECK_EQ(0, std::system("uci set network.lan.ipaddr=192.168.76.1"));
-+  CHECK_EQ(0, std::system("uci set wireless.radio0.disabled=0"));
++  CHECK_EQ(0, std::system("uci set network.lan.ipaddr=192.168.1.1"));
++
 +  CHECK_EQ(0, std::system("uci set wireless.radio0.channel=1"));
 +  CHECK_EQ(0, std::system("uci set wireless.@wifi-iface[0].mode=ap"));
 +  CHECK_EQ(0, std::system("uci set wireless.@wifi-iface[0].encryption=none"));
++  CHECK_EQ(0, std::system("uci set wireless.@wifi-iface[0].key=\"\""));
 +  CHECK_EQ(0, std::system(("uci set wireless.@wifi-iface[0].ssid=\"" + ssid + "\"").c_str()));
 +
 +  CHECK_EQ(0, std::system("uci commit"));
-+  CHECK_EQ(0, std::system("/etc/init.d/network restart"));
-+
++  CHECK_EQ(0, std::system("wifi"));
 +  hostapd_started_ = true;
 +}
 +
 +void WifiImpl::StopAccessPoint() {
-+  CHECK_EQ(0, std::system("uci set wireless.radio0.disabled=0"));
-+  CHECK_EQ(0, std::system("uci commit"));
-+  CHECK_EQ(0, std::system("/etc/init.d/network restart"));
++  CHECK_EQ(0, std::system("wifi down"));
 +  hostapd_started_ = false;
 +}
 +
 +bool WifiImpl::HasWifiCapability() {
-+  return std::system("iwconfig wlan0 | grep wlan0") == 0;
++  bool ret;
++  ret = (std::system("uci show wireless | grep wifi-device") == 0);
++
++  if (ret)
++    //TODO; radio interface number detection for multi-radio boards
++    CHECK_EQ(0, std::system("uci set wireless.radio0.disabled=0"));
++
++  return ret;
 +}
 +
 +}  // namespace examples
 +}  // namespace weave
---- a/libweave_standalone.gyp
-+++ b/libweave_standalone.gyp
-@@ -105,7 +105,7 @@
-         'examples/provider/event_network.cc',
-         'examples/provider/event_task_runner.cc',
-         'examples/provider/file_config_store.cc',
--        'examples/provider/wifi_manager.cc',
-+        'examples/provider/wifi_manager_mips.cc',
-         'examples/provider/ssl_stream.cc',
-       ],
-       'dependencies': [
--- 
-1.9.1
-
+Index: libweave-1.0/file_lists.mk
+===================================================================
+--- libweave-1.0.orig/file_lists.mk	2016-02-15 17:36:41.717434833 +0100
++++ libweave-1.0/file_lists.mk	2016-02-15 17:36:41.717434833 +0100
+@@ -85,7 +85,7 @@
+ 	examples/provider/event_task_runner.cc \
+ 	examples/provider/file_config_store.cc \
+ 	examples/provider/ssl_stream.cc \
+-	examples/provider/wifi_manager.cc
++	examples/provider/wifi_manager_mips.cc
+ 
+ THIRD_PARTY_CHROMIUM_BASE_SRC_FILES := \
+ 	third_party/chromium/base/bind_helpers.cc \
