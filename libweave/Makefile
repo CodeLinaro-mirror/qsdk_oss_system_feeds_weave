@@ -11,6 +11,8 @@ PKG_SOURCE_SUBDIR:=$(PKG_NAME)-$(PKG_VERSION)
 PKG_SOURCE_VERSION:=e785ec900282ba09ffc7279630e2f935cbb508af
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-$(PKG_SOURCE_VERSION).tar.gz
 
+BUILD_MODE:=Release
+
 include $(INCLUDE_DIR)/package.mk
 
 define Package/libweave
@@ -44,6 +46,7 @@ TARGET_BUILD_ARGS= \
 
 define Build/Compile
 	$(MAKE) -C $(PKG_BUILD_DIR)/ \
+		BUILD_MODE=$(BUILD_MODE) \
 		CC="$(TARGET_CC) $(TARGET_BUILD_ARGS)" \
 		CFLAGS="$(TARGET_CFLAGS) $(TARGET_CPPFLAGS)" \
 		CXX="$(TARGET_CXX) $(TARGET_BUILD_ARGS)" \
@@ -57,18 +60,18 @@ define Build/InstallDev
 	$(INSTALL_DIR) $(1)/usr/include/libweave
 	$(INSTALL_DIR) $(1)/usr/lib/libweave
 	$(INSTALL_DIR) $(1)/usr/sbin
-	$(CP) $(PKG_BUILD_DIR)/out/Debug/*.so $(1)/usr/lib/libweave
-#	$(INSTALL_BIN) $(PKG_BUILD_DIR)/out/Debug/*testrunner $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/out/Debug/weave_daemon* $(1)/usr/sbin
+	$(CP) $(PKG_BUILD_DIR)/out/$(BUILD_MODE)/*.so $(1)/usr/lib/libweave
+#	$(INSTALL_BIN) $(PKG_BUILD_DIR)/out/$(BUILD_MODE)/*testrunner $(1)/usr/sbin
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/out/$(BUILD_MODE)/weave_daemon* $(1)/usr/sbin
 endef
 
 define Package/libweave/install
 	$(INSTALL_DIR) $(1)/lib
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_DIR) $(1)/etc/ssl/certs
-	$(CP) $(PKG_BUILD_DIR)/out/Debug/*.so $(1)/lib
-#	$(INSTALL_BIN) $(PKG_BUILD_DIR)/out/Debug/*testrunner $(1)/usr/sbin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/out/Debug/weave_daemon* $(1)/usr/sbin
+	$(CP) $(PKG_BUILD_DIR)/out/$(BUILD_MODE)/*.so $(1)/lib
+#	$(INSTALL_BIN) $(PKG_BUILD_DIR)/out/$(BUILD_MODE)/*testrunner $(1)/usr/sbin
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/out/$(BUILD_MODE)/weave_daemon* $(1)/usr/sbin
 	$(INSTALL_DATA) ./files/ca-certificates.crt $(1)/etc/ssl/certs
 endef
 
