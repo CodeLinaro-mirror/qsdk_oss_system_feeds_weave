@@ -1,14 +1,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=libweave
-PKG_VERSION:=1.0
+PKG_VERSION:=1.4
 PKG_RELEASE=$(PKG_SOURCE_VERSION)
 PKG_USE_MIPS16:=0
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=git://codeaurora.org/quic/qsdk/oss/upstream/libweave
 PKG_SOURCE_SUBDIR:=$(PKG_NAME)-$(PKG_VERSION)
-PKG_SOURCE_VERSION:=e785ec900282ba09ffc7279630e2f935cbb508af
+PKG_SOURCE_VERSION:=eae016cab6044d22b150afdf6f3f3cb5cc1c79fd
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION)-$(PKG_SOURCE_VERSION).tar.gz
 
 BUILD_MODE:=Release
@@ -20,8 +20,8 @@ define Package/libweave
   CATEGORY:=Libraries
   TITLE:=Google Weave library
   DEPENDS:= +libexpat +libopenssl +libpthread \
-	    +libevent +libcurl +libavahi-client \
-	    +googletest
+	    +libevent2 +libcurl +libavahi-client \
+	    +googletest +libevhtp
   URL:=https://weave.googlesource.com/weave/libweave
 endef
 
@@ -39,6 +39,7 @@ TARGET_BUILD_ARGS= \
 		   -D_GLIBCXX_USE_C99_LONG_LONG_DYNAMIC=1 \
 		   -fPIC \
 		   -I$(STAGING_DIR)/usr/include/libevent \
+		   -I$(STAGING_DIR)/usr/include/evhtp \
 		   -L$(STAGING_DIR)/usr/lib/libevent \
 		   -L$(STAGING_DIR)/usr/lib/gtest \
 		   -L$(STAGING_DIR)/usr/lib/gmock \

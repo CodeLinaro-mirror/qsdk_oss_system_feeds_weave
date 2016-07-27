@@ -1,7 +1,7 @@
-Index: libweave-1.0/examples/provider/wifi_manager_mips.cc
+Index: libweave-1.3/examples/provider/wifi_manager_mips.cc
 ===================================================================
 --- /dev/null	1970-01-01 00:00:00.000000000 +0000
-+++ libweave-1.0/examples/provider/wifi_manager_mips.cc	2016-02-15 17:37:02.641512989 +0100
++++ libweave-1.3/examples/provider/wifi_manager_mips.cc	2016-04-18 15:30:08.696389333 +0200
 @@ -0,0 +1,100 @@
 +// Copyright 2015 The Weave Authors. All rights reserved.
 +
@@ -58,7 +58,7 @@ Index: libweave-1.0/examples/provider/wifi_manager_mips.cc
 +  CHECK(!hostapd_started_);
 +  if (hostapd_started_) {
 +    ErrorPtr error;
-+    Error::AddTo(&error, FROM_HERE, "wifi", "busy", "Running Access Point.");
++    Error::AddTo(&error, FROM_HERE, "busy", "Running Access Point.");
 +    task_runner_->PostDelayedTask(
 +        FROM_HERE, base::Bind(callback, base::Passed(&error)), {});
 +    return;
@@ -103,11 +103,11 @@ Index: libweave-1.0/examples/provider/wifi_manager_mips.cc
 +
 +}  // namespace examples
 +}  // namespace weave
-Index: libweave-1.0/file_lists.mk
+Index: libweave-1.3/file_lists.mk
 ===================================================================
---- libweave-1.0.orig/file_lists.mk	2016-02-15 17:36:41.717434833 +0100
-+++ libweave-1.0/file_lists.mk	2016-02-15 17:36:41.717434833 +0100
-@@ -85,7 +85,7 @@
+--- libweave-1.3.orig/file_lists.mk	2016-04-18 15:29:49.464316856 +0200
++++ libweave-1.3/file_lists.mk	2016-04-18 15:29:49.460316838 +0200
+@@ -88,7 +88,7 @@
  	examples/provider/event_task_runner.cc \
  	examples/provider/file_config_store.cc \
  	examples/provider/ssl_stream.cc \
